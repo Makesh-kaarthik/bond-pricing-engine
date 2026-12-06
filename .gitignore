@@ -1,31 +1,73 @@
 ﻿
-# Python bytecode and cache
-__pycache__/
-*.py[cod]
-*$py.class
-
-# Virtual environments
+# ==============================
+# Python virtual environments
+# ==============================
 .venv/
 venv/
 env/
+ENV/
+.conda/
+conda-env/
 
+# ==============================
+# Python caches and compiled files
+# ==============================
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg
+*.egg-info/
+site-packages/
+wheels/
+pip-wheel-metadata/
+
+# ==============================
 # Testing and coverage
+# ==============================
 .pytest_cache/
+.tox/
+.nox/
 .coverage
 .coverage.*
 htmlcov/
 
+# ==============================
+# Linters and type checking
+# ==============================
+.ruff_cache/
+.mypy_cache/
+.pyright/
+
+# ==============================
 # Build artifacts
+# ==============================
 build/
 dist/
-*.egg-info/
+.eggs/
 
+# ==============================
 # Environment variables and secrets
+# ==============================
 .env
 .env.*
+!.env.example
+!.env.template
 
-# IDE and operating system files
-.vscode/
+# ==============================
+# IDE files
+# ==============================
 .idea/
+.vscode/
+
+# ==============================
+# Operating system files
+# ==============================
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# ==============================
+# Temporary project archives
+# ==============================
+pricing_analytics_wp05.zip
+pricing_analytics_wp05b_updated.zip
