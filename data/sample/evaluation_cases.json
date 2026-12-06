@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "description": "Illustrative deterministic synthetic evaluation cases; target_price is total future-cash-flow price, not clean or dirty price.",
+  "cases": [
+    {
+      "case_id": "regular-semiannual",
+      "bond": {
+        "identifier": "SAMPLE-REGULAR",
+        "face_value": "1000",
+        "coupon_rate": "0.05",
+        "issue_date": "2025-01-01",
+        "maturity_date": "2027-01-01",
+        "coupon_frequency": 2,
+        "currency": "USD"
+      },
+      "valuation_date": "2025-01-01",
+      "curve": {
+        "curve_id": "SYNTHETIC-USD",
+        "valuation_date": "2025-01-01",
+        "currency": "USD",
+        "nodes": [{"maturity_date": "2027-01-01", "discount_factor": "0.93"}]
+      },
+      "schedule_rules": {"day_count_convention": "ACT/ACT ISDA", "stub_convention": "NONE", "end_of_month": false},
+      "target_price": "1000",
+      "elasticity_observation": {"base_price": "1000", "shocked_price": "990", "base_quantity": "100", "shocked_quantity": "103"}
+    },
+    {
+      "case_id": "zero-coupon",
+      "bond": {
+        "identifier": "SAMPLE-ZERO",
+        "face_value": "100",
+        "coupon_rate": "0",
+        "issue_date": "2025-01-01",
+        "maturity_date": "2030-01-01",
+        "coupon_frequency": 2,
+        "currency": "USD"
+      },
+      "valuation_date": "2025-01-01",
+      "curve": {
+        "curve_id": "SYNTHETIC-USD",
+        "valuation_date": "2025-01-01",
+        "currency": "USD",
+        "nodes": [{"maturity_date": "2030-01-01", "discount_factor": "0.80"}]
+      },
+      "schedule_rules": {"day_count_convention": "ACT/365F", "stub_convention": "NONE", "end_of_month": false},
+      "target_price": "90"
+    },
+    {
+      "case_id": "quarterly-long-first-stub",
+      "bond": {
+        "identifier": "SAMPLE-STUB",
+        "face_value": "500",
+        "coupon_rate": "0.045",
+        "issue_date": "2025-01-15",
+        "maturity_date": "2028-01-31",
+        "coupon_frequency": 4,
+        "currency": "USD"
+      },
+      "valuation_date": "2025-01-15",
+      "curve": {
+        "curve_id": "SYNTHETIC-USD",
+        "valuation_date": "2025-01-15",
+        "currency": "USD",
+        "nodes": [{"maturity_date": "2028-01-31", "discount_factor": "0.88"}]
+      },
+      "schedule_rules": {"day_count_convention": "ACT/365F", "stub_convention": "LONG_FIRST", "end_of_month": false},
+      "target_price": "500"
+    }
+  ]
+}
