@@ -1,25 +1,39 @@
-# Bond Pricing Engine — Submission
+# Yubi Bond Pricing Engine — Submission
 
-## Problem and approach
+Candidate: S M MAKESH KAARTHIK
+Institution: Vellore Institute of Technology(Vellore)
+Roll number: 23BCE2036
+Target commit SHA: [TARGET COMMIT SHA]
+Repository: https://github.com/Makesh-kaarthik/bond-pricing-engine.git
 
-This project provides an auditable, deterministic engine for valuing fixed-rate bullet bonds. It accepts validated bond terms, contractual schedule rules and discount-curve data, then produces curve-based present value and separate yield-based analytics. A CLI evaluation runner consumes versioned JSON and emits deterministic machine-readable results.
+## 1. Problem Definition
 
-## Architecture and methodology
+Problem 1 is a high-precision bond pricing engine. The system values fixed-rate bullet bonds from contractual cash flows and supplied discount curves, then calculates yield and risk analytics with auditable Decimal arithmetic.
 
-Immutable Pydantic models validate instruments, schedules, curve nodes and results. Scheduling uses the selected day-count convention and supports regular and stub periods. Pricing discounts contractual cash flows with log-linear discount-factor interpolation. Yield pricing uses nominal annual yield compounded at coupon frequency. YTM uses adaptive bracketing and Decimal bisection; risk metrics use analytical Macaulay duration, modified duration and convexity formulas. Sensitivity reprices at one basis point and reports DV01. Elasticity uses midpoint arc elasticity from explicit observed price/quantity pairs.
+## 2. Solution Approach with usecase
 
-## Invariants and edge handling
+An evaluation JSON document describes a bond, valuation date, schedule rules, curve, and target price. The CLI validates the document, builds schedules, prices cash flows, solves YTM, and returns risk metrics, sensitivity, and optional observed price elasticity. A local-file NSE Corporate Bond Clearing and Settlement archive importer preserves market observations and provenance; it is not used to build a corporate curve.
 
-Financial arithmetic uses 34-digit Decimal precision, ROUND_HALF_EVEN and local context isolation. Dates, currencies, curve coverage, positive prices, yield lower bounds and cash-flow consistency are validated. Invalid evaluation cases remain identified with structured errors while valid cases continue. No binary float is accepted for financial inputs.
+## 3. User Interface Design
 
-## Execution and performance
+The interface is a command-line JSON workflow, not a GUI. The verified entry point is `uv run --locked python -m bond_pricing`. The ingestion command accepts a local CSV, source name, and output path. Results are deterministic JSON with Decimal values serialized as strings and structured row or case errors.
 
-Reproducibility uses `uv.lock`: `uv sync --locked`, followed by `uv run --locked python -m bond_pricing`. The CLI is not a graphical UI or public batch API. The sample dataset is synthetic and illustrative. On Python 3.13.11 / Windows 11, fixed workloads with warm-ups and repeated `perf_counter()` samples measured YTM at 0.53180485 seconds before and 0.11034435 seconds after calculation-scoped cash-flow/time preparation, a 79.25% improvement. A separate original baseline run recorded 0.53171260 seconds. These figures are machine-specific.
+## 4. System Architecture & Technical Approach
 
-## Trade-offs and limitations
+Immutable Pydantic models cover instruments, schedules, curves, pricing results, analytics, and market observations. Scheduling supports regular and stub periods with ACT/360, ACT/365 Fixed, and ACT/ACT ISDA conventions. Pricing discounts future cash flows using supplied discount factors with log-linear interpolation. Yields are nominal annual rates compounded at coupon frequency. Calculations use 34-digit Decimal contexts and `ROUND_HALF_EVEN` in isolated local contexts.
 
-Decimal arithmetic and immutable validation prioritize auditability over raw throughput. The YTM solver remains calculation-scoped and avoids global caches. The project does not support accrued interest, business-day calendars, floating-rate, amortizing, callable or puttable bonds, embedded options, demand forecasting or parallel batch execution.
+## 5. Invariants, Concurrency & Edge Conditions
 
-## AI assistance audit
+Validation covers dates, currencies, curve coverage, cash-flow consistency, yield lower bounds, source schemas, ISINs, numeric domains, duplicates, and provenance. Invalid evaluation cases remain isolated and structured. The implementation is deterministic and calculation-scoped; it does not claim parallel batch execution or global mutable caches.
 
-An AI-assisted implementation initially mishandled a long-stub schedule by merging an adjacent regular period even when there was no genuine stub. Regression tests exposed the issue. The scheduling logic was corrected to detect an actual stub before merging, and tests verified that regular schedules remained unchanged. Separately, a precision defect allowed cash-flow validation arithmetic outside the required local Decimal context; this was corrected with isolated 34-digit arithmetic and context-preservation regression tests. The final suite contains 167 passing tests, including integration, edge and invariant coverage.
+## 6. Empirical Benchmarks & Performance Metrics
+
+The current repository verification run reports 175 passing tests using Python 3.13 and the locked environment. Existing WP06 measurements on Python 3.13.11 / Windows 11 recorded YTM at 0.53180485 seconds before and 0.11034435 seconds after calculation-scoped cash-flow preparation: 79.25% faster. These fixed-input, warmed, repeated `perf_counter()` measurements are machine-specific, not guarantees.
+
+## 7. Trade-Off Analysis & Scalability Limits
+
+Decimal precision and immutable validation prioritize reproducibility and auditability over raw throughput. The supported instrument scope is fixed-rate bullet bonds. Accrued interest, clean/dirty pricing, business-day calendars, floating-rate, amortizing, callable, puttable, embedded-option, forecasting, live market feeds, and public batch pricing are not implemented. NSE ingestion is local-file only and supports one explicit archive schema; SEBI and Bond Central are reference sources.
+
+## 8. AI Assistance Audit Log
+
+During development, initial AI-generated NSE column mappings were too broad and did not correctly preserve the official archive’s weighted-average fields. Initial duplicate detection also used physical CSV row numbers, so identical records on different rows were not detected. Source inspection and regression tests exposed both defects. The adapter was corrected with explicit NSE archive mappings, semantic duplicate identity, settlement-date handling, strict schema validation, and provenance-preserving tests. No additional AI tools or incidents are claimed here.

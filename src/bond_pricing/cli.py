@@ -4,9 +4,28 @@ import sys
 from pathlib import Path
 
 from bond_pricing.engine import evaluate_document
+from bond_pricing.market_data import ingest_csv, write_ingestion_result
+
+
+def _ingest_main(argv):
+    parser = argparse.ArgumentParser(description="Normalize a public corporate bond CSV.")
+    parser.add_argument("--source", required=True)
+    parser.add_argument("--input", required=True)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args(argv)
+    try:
+        result = ingest_csv(args.input, args.source)
+        write_ingestion_result(result, args.output)
+        return 1 if result["summary"]["rejected"] else 0
+    except (OSError, TypeError, ValueError) as exc:
+        print(f"ingestion failed: {exc}", file=sys.stderr)
+        return 1
 
 
 def main(argv=None):
+    argv = list(argv) if argv is not None else sys.argv[1:]
+    if argv and argv[0] == "ingest":
+        return _ingest_main(argv[1:])
     parser = argparse.ArgumentParser(description="Run deterministic bond pricing evaluations.")
     parser.add_argument("--input", default="data/sample/evaluation_cases.json")
     parser.add_argument("--output")
